@@ -32,7 +32,7 @@ if (typeof module !== 'undefined') module.exports = sampleData;
 // Fictional dispatch records. This demo never subscribes to Firebase.
 function sampleDispatch(now) {
   const {isoDay,shift}=typeof module==='undefined'?WorkModel:require('./work-model.js');
-  const projects={air:'Airport pickups',farm:'NRV pick ups',smp:'Samples',trl:'Trailers',rec:'Reclamation'};
+  const projects={air:'Airport pickups',farm:'NRV pick ups',smp:'Samples',trl:'Trailers',rec:'Reclamation',sob:'Sobeys appointments'};
   const day=n=>isoDay(shift(now,n));
   const ago=minutes=>new Date(now-minutes*60000);
   const rows=[
@@ -44,6 +44,7 @@ function sampleDispatch(now) {
     ['48374','smp','Harbour Foods','Ari','Requested',1,'','Two sample cases for the purchasing team.',22,'','Burnac → Harbour'],
     ['T-806','trl','Trailer 806 · LCL',null,'Sitting',null,'','Waiting for a driver to bring the trailer back.',94,'','LCL → Zenway'],
     ['2000048401','rec','PO 2000048401 · Sample Farms',null,'Ready to pick up',null,'','On trailer 806 at Ajax, no driver',42,'','Loblaws Ajax → Zenway'],
+    ['50000101','sob','PO 4700000101 · Sobeys Whitby',null,'Confirmed',1,'','Appointment confirmed by Sobeys.',55,'','Zenway → Whitby'],
     ['48262','air','PO 48262 · Cargojet','Ari','Picked up',-1,'','Collected from the cargo terminal.',3,'KA 14','Hamilton → Zenway']
   ];
   const records=rows.map(([id,board,title,owner,status,n,blocker,notes,minutes,truck,route],index)=>{

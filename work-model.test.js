@@ -105,9 +105,9 @@ test('a silent source times out and then recovers',async()=>{
 test('dispatch demo matches the overview and links events to the right records',()=>{
   const {records,projects,events}=sample.sampleDispatch(now);
   const view=options=>select(records,options,now);
-  assert.equal(Object.keys(projects).length,5);
-  assert.equal(records.length,9);
-  assert.deepEqual(view().counts,{overdue:2,dueToday:3,blocked:2,open:8});
+  assert.equal(Object.keys(projects).length,6);
+  assert.equal(records.length,10);
+  assert.deepEqual(view().counts,{overdue:2,dueToday:3,blocked:2,open:9});
   assert.deepEqual(view({owner:'Ari'}).counts,{overdue:1,dueToday:2,blocked:2,open:4});
   assert.deepEqual(view({board:'air'}).counts,{overdue:1,dueToday:1,blocked:1,open:2});
   assert.deepEqual(ids(view({metric:'closed'})),['48262']);
@@ -184,6 +184,17 @@ test('The refresh button follows the office PC', () => {
   // Somebody else asked: everyone sees it is being checked, and nothing once it is done or old.
   assert.equal(say({state:'running',askedAt:asked,at:iso(20),step:1,of:4},30,''),'true|Checking emails… 1 of 4||false');
   assert.equal(say({state:'done',askedAt:asked,at:iso(20)},30,''),'false|||false');
+});
+
+test('Sobeys appointments: place, deadline and status',()=>{
+  const sob=(d,status,action)=>adapt('sob',{id:'sob-50000001',po:'4700000001, 4700000002',appointmentNumber:'50000001',appointmentDate:'2026-12-30',appointmentTime:'15:40',location:'Whitby RSC16',supplier:'Sample Farms',...d},{status,action,project:'Sobeys appointments',fields:[],time:s=>s.split(':').map(Number)});
+  const a=sob({},'Confirmed');
+  assert.equal(a.title,'PO 4700000001, 4700000002 · Sobeys Whitby RSC16');
+  assert.equal(+a.due,+new Date(2026,11,30,15,40));
+  assert.deepEqual(a.brief,['Sample Farms','Appointment 50000001']);
+  assert.equal(a.blocker,null);assert.ok(!a.closed);
+  assert.equal(sob({},'Refused',{k:'check',t:'Sobeys refused this booking'}).blocker,'Sobeys refused this booking');
+  assert.ok(sob({},'Delivered').closed);assert.ok(sob({},'Cancelled').closed);
 });
 
 test('rejections from Loblaws: product, trailer and dates',()=>{

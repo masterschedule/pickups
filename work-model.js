@@ -69,15 +69,15 @@ const WorkModel = (() => {
   }
   function adapt(board, d, {project, status, action, time, fields}) {
     const title = board==='trl' ? 'Trailer '+(d.trailer||d.unit||d.id) : board==='smp' ? d.deliverTo||d.title||d.so||d.id :
-      [d.po && 'PO '+d.po, board==='air' ? d.vendor||d.pickupLocation : board==='rec' ? d.vendor : d.place].filter(Boolean).join(' · ') || d.awb || d.pl || d.id;
+      [d.po && 'PO '+d.po, board==='air' ? d.vendor||d.pickupLocation : board==='rec' ? d.vendor : board==='sob' ? ['Sobeys',d.location].filter(Boolean).join(' ') : d.place].filter(Boolean).join(' · ') || d.awb || d.pl || d.id;
     // Pick ups and samples: only explicit appointments and delivery dates count, not ready times.
     const due = board==='air' ? readyDay(d) : board==='farm' ? deadline(d.pickupDate, /appoint|appt/i.test(d.readyNote) && time(d.readyNote))
-      : board==='smp' ? deadline(d.dueDate,time(d.dueNote)) : null;
+      : board==='smp' ? deadline(d.dueDate,time(d.dueNote)) : board==='sob' ? deadline(d.appointmentDate,time(d.appointmentTime)) : null;
     const closed = ['Back','Picked up','At warehouse','Delivered','Cancelled','Past - no update','Dump or donate'].includes(status);
-    const blocker = ['Check','Off list - check','Arrived - not ready','Not ready yet','Waiting for trailer'].includes(status) ?
+    const blocker = ['Check','Off list - check','Arrived - not ready','Not ready yet','Waiting for trailer','Needs review','Refused','No show'].includes(status) ?
       action?.t || (board==='rec' ? 'No trailer number yet' : 'Waiting for pickup readiness') : null;
-    const completedAt = instant(({air:'Picked up',smp:'Delivered',trl:'Back',rec:'At warehouse'})[board]===status &&
-      ({air:d.pickedUpAt,smp:d.deliveredAt,trl:d.backAt,rec:local(d.arrivedAt)})[board]);
+    const completedAt = instant(({air:'Picked up',smp:'Delivered',sob:'Delivered',trl:'Back',rec:'At warehouse'})[board]===status &&
+      ({air:d.pickedUpAt,smp:d.deliveredAt,sob:d.deliveredAt,trl:d.backAt,rec:local(d.arrivedAt)})[board]);
     // When the message about it first came in. Only pick ups, samples and rejections start with one email.
     const came = local(({farm:d.announcedAt,smp:d.requestedAt,rec:d.rejectedAt})[board]);
     const history=[[board==='farm'?'First email':board==='rec'?'Rejected':'Requested',came||d.requestedAt],['Dispatch reply',d.replyAt],['Email received',d.lastEmailAt],
@@ -91,10 +91,10 @@ const WorkModel = (() => {
     const sitting = board==='trl' ? {days:n, text:n ? n+(over?'+':'')+(n===1 && !over?' day':' days') : '', since:d.sinceText||'', seen:/^[A-Z][a-z]{2} \d/.test(d.sheetAt||'')?d.sheetAt:'', place:d.location||''} : null;
     // Rejections: what comes back and where it stands, in two short lines.
     const brief = board==='rec' ? [[d.cases&&d.cases+' cases',d.product].filter(Boolean).join(' · '),
-      [d.trailer?'Trailer '+d.trailer:'',d.dc?(d.trailer?'at ':'At Loblaws ')+d.dc:''].filter(Boolean).join(' '),d.srt] : null;
+      [d.trailer?'Trailer '+d.trailer:'',d.dc?(d.trailer?'at ':'At Loblaws ')+d.dc:''].filter(Boolean).join(' '),d.srt] : board==='sob' ? [d.supplier, d.appointmentNumber&&'Appointment '+d.appointmentNumber] : null;
     return {board,id:d.id,project,sitting,unit:board==='rec'&&d.trailer||'',brief:brief&&brief.filter(Boolean),kind:board==='smp'?d.kind||'':'',title:String(title),status,owner:d.driverName?.trim()||null,
       closed,blocker,due,came,updated,history,completedAt,notes:d.notes,
-      alert:action?.k,reason:action?.t,details:details.filter(([,v])=>v),extra:[d.srt,d.burnacPo,d.vendor,d.dc,d.trailer,d.awb,d.pl,d.so,d.location,d.product,d.items,d.pickupLocation].join(' ')};
+      alert:action?.k,reason:action?.t,details:details.filter(([,v])=>v),extra:[d.appointmentNumber,d.supplier,d.srt,d.burnacPo,d.vendor,d.dc,d.trailer,d.awb,d.pl,d.so,d.location,d.product,d.items,d.pickupLocation].join(' ')};
   }
   // What the refresh button shows while the office PC checks the emails. asked = when it was clicked, status = what the PC last said.
   function mailCheck(asked, status, now=new Date()) {

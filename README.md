@@ -16,6 +16,7 @@ A static site: HTML, CSS and JavaScript, served by GitHub Pages. Only the overvi
 - **Search** (Ctrl K or /) finds open and closed loads on the Overview. Sort and driver are in the menu beside the list title.
 - The black card counts loads due today, plus anything recorded as finished today. Late loads are not counted.
 - **Trailers** show how long they have been sitting. **Reclamation** shows how long ago Loblaws rejected the load, with the trailer number in the status once it is known.
+- **Sobeys** lists the delivery appointments booked in C3 Reservations, from today on. **Updated** means only a change email was found, not the approval. A no-show or a refusal goes to **On hold**. The emails are checked every 4 hours, so the "Emails checked" time on the overview leaves Sobeys out; its own time is on the Sobeys board.
 - The **refresh** button asks the office PC to run the email checks and shows its progress. The PC must be on and signed in.
 - **Dark mode** saves one choice on this device for the sign-in, the overview and the boards.
 
@@ -28,6 +29,7 @@ The original sign-in and Firestore permissions apply to the four board collectio
 | Airport pickups | shipments | None. Use Needs action for dispatch and terminal alerts. | pickedUpAt |
 | NRV pick ups | pickups | pickupDate, timed for an explicit appointment in readyNote | No reliable timestamp yet |
 | Samples | deliveries | dueDate and any explicit time in dueNote | deliveredAt |
+| Sobeys | sobeys | appointmentDate and appointmentTime | deliveredAt |
 | Trailers | trailers | None. Use Needs action for trailers to retrieve. | backAt |
 
 The browser's local day determines deadlines. Only dated completion events with a Firestore timestamp or unambiguous ISO timestamp give a load a finish time. The existing boards treat “Past - no update” as closed but still flag it for follow-up.

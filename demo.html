@@ -12,9 +12,9 @@
 </head>
 <body>
   <div id="overview"></div>
-  <script src="work-model.js"></script>
-  <script src="sample.js"></script>
-  <script src="overview.js?v=20261223c"></script>
+  <script src="work-model.js?v=20261229"></script>
+  <script src="sample.js?v=20261229"></script>
+  <script src="overview.js?v=20261229"></script>
   <script>
     const now = new Date();
     const {projects,records}=sampleDispatch(now);
@@ -23,7 +23,7 @@
     function act(item,q) {
       const i=records.find(r=>r.id===item.id&&r.board===item.board);
       if (q==='assign') i.owner='Lee';
-      i.status={assign:i.board==='trl'?i.status:'Driver assigned',picked:i.board==='smp'?'Out for delivery':'Picked up',arrived:i.board==='smp'?'Delivered':'At warehouse',asked:'Asked LCL',back:'Back'}[q];
+      i.status={assign:i.board==='trl'?i.status:'Driver assigned',picked:['smp','sob'].includes(i.board)?'Out for delivery':'Picked up',arrived:['smp','sob'].includes(i.board)?'Delivered':'At warehouse',asked:'Asked LCL',back:'Back'}[q];
       i.closed=['Picked up','Delivered','At warehouse','Back'].includes(i.status);
       i.alert=i.blocker=null;i.reason='';i.steps=i.closed?[]:i.steps.filter(s=>s[0]!==q);i.updated=new Date();
       send[i.board]();
@@ -31,7 +31,8 @@
     const done=['Picked up','Delivered','At warehouse','Back','Cancelled'];
     const menu={air:['Not ready yet','Driver dispatched','Picked up','Cancelled'],farm:['Scheduled','Driver assigned','Picked up - on the way','At warehouse','Cancelled'],
       smp:['Requested','Check','Out for delivery','Delivered','Cancelled'],trl:['Sitting','Asked LCL','Back'],
-      rec:['Waiting for trailer','Ready to pick up','Driver assigned','Picked up - on the way','At warehouse','Cancelled']};
+      rec:['Waiting for trailer','Ready to pick up','Driver assigned','Picked up - on the way','At warehouse','Cancelled'],
+      sob:['Confirmed','Driver assigned','Out for delivery','Delivered','Cancelled']};
     for (const r of records) r.statuses=menu[r.board]?.map(s=>[s,s,done.includes(s)]);
     function setStatus(item,status) {
       const i=records.find(r=>r.id===item.id&&r.board===item.board);
