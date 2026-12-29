@@ -1,4 +1,4 @@
-import { CalendarCheck, Container, Package, Plane, Undo2, Warehouse } from "lucide-react"
+import { CalendarCheck, Container, Package, Plane, ShoppingCart, Undo2, Warehouse } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { Board } from "@/lib/work"
 
@@ -9,6 +9,7 @@ const ICONS = {
   trl: Container,
   rec: Undo2,
   sob: CalendarCheck,
+  met: ShoppingCart,
 }
 
 export function BoardIcon({

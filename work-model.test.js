@@ -105,9 +105,9 @@ test('a silent source times out and then recovers',async()=>{
 test('dispatch demo matches the overview and links events to the right records',()=>{
   const {records,projects,events}=sample.sampleDispatch(now);
   const view=options=>select(records,options,now);
-  assert.equal(Object.keys(projects).length,6);
-  assert.equal(records.length,10);
-  assert.deepEqual(view().counts,{overdue:2,dueToday:3,blocked:2,open:9});
+  assert.equal(Object.keys(projects).length,7);
+  assert.equal(records.length,11);
+  assert.deepEqual(view().counts,{overdue:2,dueToday:3,blocked:2,open:10});
   assert.deepEqual(view({owner:'Ari'}).counts,{overdue:1,dueToday:2,blocked:2,open:4});
   assert.deepEqual(view({board:'air'}).counts,{overdue:1,dueToday:1,blocked:1,open:2});
   assert.deepEqual(ids(view({metric:'closed'})),['48262']);
@@ -195,6 +195,15 @@ test('Sobeys appointments: place, deadline and status',()=>{
   assert.equal(a.blocker,null);assert.ok(!a.closed);
   assert.equal(sob({},'Refused',{k:'check',t:'Sobeys refused this booking'}).blocker,'Sobeys refused this booking');
   assert.ok(sob({},'Delivered').closed);assert.ok(sob({},'Cancelled').closed);
+});
+
+test('Metro appointments work like Sobeys, and an unplanned arrival is closed',()=>{
+  const met=status=>adapt('met',{id:'met-100001',po:'21000001',appointmentNumber:'100001',appointmentDate:'2026-12-30',appointmentTime:'14:00',location:'Toronto Fresh DC',supplier:'Sample Farms'},{status,action:null,project:'Metro appointments',fields:[],time:s=>s.split(':').map(Number)});
+  assert.equal(met('Confirmed').title,'PO 21000001 · Metro Toronto Fresh DC');
+  assert.equal(+met('Confirmed').due,+new Date(2026,11,30,14,0));
+  assert.deepEqual(met('Confirmed').brief,['Sample Farms','Appointment 100001']);
+  assert.ok(!met('No show').closed);assert.ok(met('No show').blocker);
+  assert.ok(met('Unplanned').closed);assert.ok(met('Delivered').closed);
 });
 
 test('rejections from Loblaws: product, trailer and dates',()=>{

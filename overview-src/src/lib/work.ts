@@ -1,5 +1,5 @@
 // The rules live in work-model.js, which the page loads first. This file only describes them and words them.
-export type Board = "air" | "farm" | "smp" | "trl" | "rec" | "sob"
+export type Board = "air" | "farm" | "smp" | "trl" | "rec" | "sob" | "met"
 export type Tone = "todo" | "moving" | "hold" | "done" | "off"
 export type Step = [step: string, name: string, main?: boolean]
 export type Status = [value: string, name: string, finished?: boolean]
@@ -128,6 +128,11 @@ export const BOARDS: Record<
     name: "Sobeys",
     one: "Appointment",
     about: "Delivery appointments booked at Sobeys.",
+  },
+  met: {
+    name: "Metro",
+    one: "Appointment",
+    about: "Delivery appointments booked at Metro.",
   },
 }
 

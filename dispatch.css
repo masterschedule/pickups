@@ -243,7 +243,7 @@ details.grp[open]>summary .chev{transform:rotate(90deg)}
 .arow .sub{display:block;font-size:13px;color:var(--ink-3);overflow-wrap:anywhere}
 .arow .a-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 body[data-screen=act] #seg,body[data-screen=act] #add{display:none}
-body[data-screen=trl] #add,body[data-screen=sob] #add,body[data-screen=trl] #seg-list{display:none}
+body[data-screen=trl] #add,body[data-screen=sob] #add,body[data-screen=met] #add,body[data-screen=trl] #seg-list{display:none}
 .oldsheet{margin:4px 0 16px;padding:14px 16px;border:1px solid light-dark(#f2dca6,#5c4517);border-radius:12px;background:var(--warn-soft);font-size:14px;color:var(--ink)}
 .diff{width:100%;border-collapse:collapse;font-size:14px}
 .diff th{padding:10px var(--gut);text-align:left;font-weight:500;font-size:13px;color:var(--ink-3);background:var(--hover);border-top:1px solid var(--line-soft)}
