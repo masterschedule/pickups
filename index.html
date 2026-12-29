@@ -332,10 +332,10 @@ const COPY = {
     foot:'Trailers with the same location in their last 5 entries on the trailer inventory, plus the ones at LCL (Loblaws yard lists) or at the Market, Rite Pak or Provincial (inventory and dock emails) for more than 2 days. Checked every 30 minutes. A trailer moves to “Back or moved” when the inventory, the yard lists or an email shows it left. Storage is left out.',
     cols:['Status','Trailer','Location','Sitting for','Last seen on','Where it is now','Driver']},
   rec: {title:'Reclamation', icon:'return', coll:'returns', meta:'meta/returnSync', add:'Add return', q:'PO, SRT, product, trailer…', list:'Today & yesterday', unit:'return',
-    foot:'Loads that Loblaws rejected and we bring back. A row starts with an email from the Loblaws team or the Reclamation team (“QA REJECT…”), and fills in the SRT number and the trailer as the emails name them. A trailer seen in our yards afterwards counts as back. Checked every 15 minutes. Anything a dispatcher changes is marked <b>edited</b>, and the email sync leaves it alone.',
+    foot:'Loads that Loblaws rejected and we bring back. A row starts with an email from the Loblaws team or the Reclamation team (“QA REJECT…”), and fills in the SRT number and the trailer as the emails name them. A trailer seen in our yards afterwards counts as back. Checked every 30 minutes. Anything a dispatcher changes is marked <b>edited</b>, and the email sync leaves it alone.',
     cols:['Status','PO · SRT','Product · vendor','Rejected','Trailer · DC','At warehouse','Driver']},
   sob: {title:'Sobeys appointments', icon:'dock', coll:'sobeys', meta:'meta/sobeysSync', add:'', q:'PO, appointment, DC, supplier…', list:'Today & tomorrow', unit:'appointment',
-    foot:'Delivery appointments at Sobeys, from the booking emails (C3 Reservations). <b>Confirmed</b> means Sobeys approved it. <b>Updated</b> means only a change email was found, not the approval. Checked every 4 hours and with the refresh button. Anything a dispatcher changes is marked <b>edited</b>, and the email sync leaves it alone.',
+    foot:'Delivery appointments at Sobeys, from the booking emails (C3 Reservations). <b>Confirmed</b> means Sobeys approved it. <b>Updated</b> means only a change email was found, not the approval. Checked every 30 minutes and with the refresh button. Anything a dispatcher changes is marked <b>edited</b>, and the email sync leaves it alone.',
     cols:['Status','PO · appointment','DC · supplier','Appointment','Carrier','Delivered','Driver']},
   met: {title:'Metro appointments', icon:'cart', coll:'metro', meta:'meta/metroSync', add:'', q:'PO, appointment, DC, supplier…', list:'Today & tomorrow', unit:'appointment',
     foot:'Delivery appointments at Metro, from the booking emails (C3 Reservations). <b>Confirmed</b> means Metro approved the booking or its last change. <b>Arrived, not booked</b> means Metro recorded a truck that came without an appointment. Loads with another carrier do not ask for a driver. Checked every 30 minutes and with the refresh button. Anything a dispatcher changes is marked <b>edited</b>, and the email sync leaves it alone.',
@@ -1077,12 +1077,12 @@ function hero(all){
 /* ---------- sync line ---------- */
 function syncLine(){
   const el = $('sync');
-  const meta = screen === 'act' ? Object.entries(metas).filter(([m]) => m !== 'sob').map(([, x]) => x).filter(x => x && x.syncedAt).sort((a, b) => new Date(a.syncedAt) - new Date(b.syncedAt))[0] : metas[mode];
+  const meta = screen === 'act' ? Object.values(metas).filter(x => x && x.syncedAt).sort((a, b) => new Date(a.syncedAt) - new Date(b.syncedAt))[0] : metas[mode];
   if (!meta || !meta.syncedAt) { el.className = 'sync off'; if (db) $('sync-t').textContent = 'Waiting for the first email sync'; return; }
-  const old = Date.now() - new Date(meta.syncedAt) > (screen === 'sob' ? 270 : 90) * 60000;      // Sobeys is checked every 4 hours, the rest every 15 to 30 minutes
+  const old = Date.now() - new Date(meta.syncedAt) > 90 * 60000;      // every check runs each 30 minutes
   el.className = 'sync' + (old ? ' stale' : '');
   $('sync-t').textContent = `${screen === 'trl' ? 'Checked' : 'Email sync'} ${fmtWhen(meta.syncedAt)}` + (screen === 'trl' && meta.sheet?.asOf ? ` · Inventory up to ${meta.sheet.asOf}` : '') + (screen === 'air' && meta.latestList?.subject ? ` · ${meta.latestList.subject}` : '');
-  el.title = $('sync-t').textContent + '. ' + (screen === 'act' ? 'Updates from Outlook every 30 minutes' : mode === 'sob' ? 'Updates from the Sobeys booking emails every 4 hours' : mode === 'met' ? 'Updates from the Metro booking emails every 30 minutes' : mode === 'rec' ? 'Updates from the Loblaws and Reclamation team emails every 15 minutes' : mode === 'trl' ? 'Trailer inventory and yard lists, checked every 30 minutes' : mode === 'smp' ? 'Updates from Outlook sample and sprinter emails every 30 minutes' : mode === 'farm' ? 'Updates from Outlook pickup emails every 30 minutes' : 'Updates from the Outlook Airport folder every 30 minutes') + (old ? '. The last sync is older than expected.' : '');
+  el.title = $('sync-t').textContent + '. ' + (screen === 'act' ? 'Updates from Outlook every 30 minutes' : mode === 'sob' ? 'Updates from the Sobeys booking emails every 30 minutes' : mode === 'met' ? 'Updates from the Metro booking emails every 30 minutes' : mode === 'rec' ? 'Updates from the Loblaws and Reclamation team emails every 30 minutes' : mode === 'trl' ? 'Trailer inventory and yard lists, checked every 30 minutes' : mode === 'smp' ? 'Updates from Outlook sample and sprinter emails every 30 minutes' : mode === 'farm' ? 'Updates from Outlook pickup emails every 30 minutes' : 'Updates from the Outlook Airport folder every 30 minutes') + (old ? '. The last sync is older than expected.' : '');
 }
 
 /* ---------- saving ---------- */
@@ -1352,8 +1352,8 @@ themeLabel();
     // The office PC sees this within 10 seconds and runs the email checks (BoardRefresh.ps1).
     askRefresh: at => db.doc('meta/refresh').set({askedAt: at}),
     refreshStatus: () => metas.refresh,
-    // Oldest of the email checks, so the time shown is true for every board except Sobeys, which is checked every 4 hours.
-    emailCheck: () => { const t = boards.filter(m => m !== 'sob').map(m => metas[m]?.syncedAt).filter(Boolean).sort((a, b) => new Date(a) - new Date(b))[0]; return t ? new Date(t) : null; },
+    // Oldest of the email checks, so the time shown is true for every board.
+    emailCheck: () => { const t = boards.map(m => metas[m]?.syncedAt).filter(Boolean).sort((a, b) => new Date(a) - new Date(b))[0]; return t ? new Date(t) : null; },
     projects: Object.fromEntries(boards.map(m => [m, COPY[m].title])),
     signOut: () => $('signout').click(),
     openSource(item) {
