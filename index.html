@@ -11,7 +11,7 @@
 try { if (localStorage.getItem('ap-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch {}
 </script>
 <link rel="preload" href="geist.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="dispatch.css?v=20261229">
+<link rel="stylesheet" href="dispatch.css?v=20261229b">
 <link rel="stylesheet" href="overview.css?v=20261223-graphite">
 <style>
   #overview[hidden]{display:none!important}
@@ -532,8 +532,8 @@ function recRowHtml(d, i){
   </div>`;
 }
 function sobRowHtml(d, i){
-  const st = d.status || 'Needs review', p = pDate(d), t = noteTime(d.appointmentTime);
-  const when = p ? `<span class="mono">${esc(p.toLocaleDateString([], {weekday:'short', month:'short', day:'numeric'}))}</span><span class="sub${sobWait(d) && d.appointmentDate <= todayStr() ? ' warn' : ''}">${esc(dayWord(d))}${t ? ` <span class="badge">${esc(fmtHM(t[0], t[1]))}</span>` : ''}</span>` : '<span class="none">No date</span>';
+  const st = d.status || 'Needs review', p = pDate(d), t = noteTime(d.appointmentTime), today = d.appointmentDate === todayStr();
+  const when = p ? `<span class="mono">${esc(p.toLocaleDateString([], {weekday:'short', month:'short', day:'numeric'}))}</span><span class="sub${sobWait(d) && today ? ' warn' : ''}">${today ? '<span class="badge today">Today</span>' : esc(dayWord(d))}${t ? ` <span class="badge">${esc(fmtHM(t[0], t[1]))}</span>` : ''}</span>` : '<span class="none">No date</span>';
   return `<div class="row${lateCls(d)}${!rendered ? ' enter' : ''}" data-id="${esc(d.id)}" style="--i:${Math.min(i, 14)}">
     <div class="c-st">${statusChip(d, 'Status for appointment ' + d.appointmentNumber)}${whyHtml(d)}</div>
     <div class="cell c-awb"><button class="awb" data-open aria-label="Open appointment ${esc(d.appointmentNumber)}">${poHtml(d)}</button><span class="po"><span class="k">Appt</span>${esc(d.appointmentNumber || '—')}</span></div>
