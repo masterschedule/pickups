@@ -509,3 +509,30 @@ html body[data-scroll-locked] {
     font-size:26px;
   }
 }
+
+/* Loads due today stand out: a solid "Today", a bold time and a dark icon. Tomorrow is plain, later days are quiet. */
+.nrv [data-due="today"] .due-day {
+  padding:3px 10px;
+  border-radius:7px;
+  background:var(--ink);
+  color:var(--on-ink);
+  font-weight:600;
+}
+.nrv [data-due="today"] .due-time {
+  margin-top:4px;
+  font-size:15px;
+  line-height:20px;
+  font-weight:600;
+  color:var(--foreground);
+}
+.nrv [data-due="later"] .due-day {
+  color:var(--muted-foreground);
+}
+.nrv li.grid.cursor-pointer[data-today] > span.bg-ink {
+  background:var(--ink);
+  border-color:var(--ink);
+  color:var(--on-ink);
+}
+.nrv [data-due="today"] .due-day .bg-late {
+  box-shadow:0 0 0 2px var(--on-ink);
+}

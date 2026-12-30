@@ -6,7 +6,7 @@ import { BoardIcon } from "@/components/board-icon"
 import { Dot, Due, StatusMenu, Steps } from "@/components/status"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { dueText, names, timeLabel, type Load } from "@/lib/work"
+import { dueText, isToday, names, timeLabel, type Load } from "@/lib/work"
 
 const PAGE = 20
 
@@ -50,6 +50,7 @@ export function WorkList({
             return (
               <motion.li
                 key={l.key}
+                data-today={isToday(l) || undefined}
                 layout="position"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1, x: 0 }}

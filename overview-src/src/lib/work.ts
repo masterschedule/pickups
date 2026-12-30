@@ -191,6 +191,10 @@ export const shortDay = (d: Date) =>
   d.toLocaleDateString("en-CA", { month: "short", day: "numeric" })
 export const timeLabel = (d: Date) => `${shortDay(d)}, ${clock(d)}`
 
+/** Has to happen today. Trailers and rejections only have an age, so "Today" there is not a deadline. */
+export const isToday = (l: Load) =>
+  l.dueToday && !l.closed && !l.sitting && l.board !== "rec"
+
 /** When it is due, with a quieter second line. Trailers and rejections have no deadline, only an age. */
 export function dueText(l: Load, now: Date): { text: string; more: string[] } {
   if (l.sitting) {

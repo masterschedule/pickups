@@ -12,6 +12,7 @@ import {
 import { cn } from "@/lib/utils"
 import {
   dueText,
+  isToday,
   names,
   statusName,
   toneOf,
@@ -114,11 +115,19 @@ export function StatusMenu({
 
 export function Due({ load, now }: { load: Load; now: Date }) {
   const { text, more } = dueText(load, now)
+  const today = isToday(load)
+  // Today is a solid label with a bold time, tomorrow is plain, later days are quiet (index.css).
+  const later =
+    !today && !load.overdue && !load.sitting && load.board !== "rec"
   return (
-    <span>
+    <span
+      data-due={
+        today ? "today" : later && text !== "Tomorrow" ? "later" : undefined
+      }
+    >
       <span
         className={cn(
-          "inline-flex items-center gap-2 whitespace-nowrap",
+          "due-day inline-flex items-center gap-2 whitespace-nowrap",
           load.overdue && "font-semibold",
           text === "No date" && "text-muted-foreground"
         )}
@@ -128,7 +137,10 @@ export function Due({ load, now }: { load: Load; now: Date }) {
         {text}
       </span>
       {more.map((line) => (
-        <span key={line} className="block text-xs text-muted-foreground">
+        <span
+          key={line}
+          className="due-time block text-xs text-muted-foreground"
+        >
           {line}
         </span>
       ))}
