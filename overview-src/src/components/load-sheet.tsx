@@ -1,6 +1,7 @@
 import { SquarePen } from "lucide-react"
 
 import { BoardIcon } from "@/components/board-icon"
+import { CopyValue } from "@/components/copy-value"
 import { Due, StatusMenu, Steps } from "@/components/status"
 import {
   Sheet,
@@ -53,6 +54,7 @@ export function LoadSheet({
       ]
     : []
   const seen = new Set(["Notes", "Driver name", "Status"])
+  const copied = new Set(["PO", "AWB"])
   const details = (load?.details ?? []).filter(([k]) => !seen.has(k))
   return (
     <Sheet open={!!load} onOpenChange={(o) => !o && onClose()}>
@@ -100,9 +102,17 @@ export function LoadSheet({
                     <div key={k} className="contents">
                       <dt className="text-muted-foreground">{k}</dt>
                       <dd className="wrap-anywhere whitespace-pre-line tabular-nums">
-                        {typeof v === "object"
-                          ? (v as React.ReactNode)
-                          : String(v)}
+                        {typeof v === "object" ? (
+                          (v as React.ReactNode)
+                        ) : copied.has(k) ? (
+                          <CopyValue
+                            key={String(v)}
+                            name={k}
+                            value={String(v)}
+                          />
+                        ) : (
+                          String(v)
+                        )}
                       </dd>
                     </div>
                   )

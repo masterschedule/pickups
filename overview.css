@@ -319,3 +319,33 @@
 .nrv [data-due="today"] .due-day .bg-late {
   box-shadow:0 0 0 2px var(--on-ink);
 }
+
+/* The copy button beside the PO and AWB in the side tab. */
+.nrv .copy-value {
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.nrv .copy-value button {
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:32px;
+  height:32px;
+  margin:-6px 0;
+  border-radius:8px;
+  color:var(--muted-foreground);
+  cursor:pointer;
+}
+.nrv .copy-value button:hover {
+  background:var(--muted);
+  color:var(--foreground);
+}
+.nrv .copy-value svg {
+  width:16px;
+  height:16px;
+}
+.nrv .copy-value [role="status"] {
+  font-size:13px;
+  color:var(--muted-foreground);
+}
